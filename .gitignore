@@ -1,0 +1,3 @@
+# Original phone videos: large, and they contain GPS location
+*.mov
+*.MOV

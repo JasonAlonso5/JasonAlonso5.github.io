@@ -139,7 +139,16 @@ p { margin: 0 0 0.9rem; max-width: 40rem; }
 /* Featured project */
 .featured { padding-bottom: 2.5rem; border-bottom: 1px solid var(--rule); }
 .featured h3 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); font-variation-settings: "wdth" 75; }
-.featured .demo { aspect-ratio: 16 / 9; margin-bottom: 1.75rem; }
+/* Column ratios match the portrait video and landscape poster, so both are the same height */
+.media-pair { display: grid; grid-template-columns: minmax(0, 0.5625fr) minmax(0, 1.333fr); gap: 1.5rem; align-items: start; margin-bottom: 1.75rem; }
+.media-pair video, .media-pair img, .clip { width: 100%; height: auto; border-radius: 4px; }
+.media-pair img { border: 1px solid var(--rule); }
+.clip { max-width: 17rem; justify-self: center; }
+.figure { margin: 0; }
+.figure svg, .figure img { width: 100%; height: auto; display: block; }
+.figure img { border: 1px solid var(--rule); border-radius: 4px; }
+.figure figcaption { margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); }
+.charts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 .featured-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem; }
 .facts { margin: 0; }
 .facts dt { font-weight: 700; font-size: 0.95rem; margin-top: 1rem; }
@@ -198,6 +207,8 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
   .project .demo { order: -1; aspect-ratio: 16 / 9; }
   .role { grid-template-columns: 1fr; gap: 0.35rem; }
   .hero { padding-top: 1.5rem; }
+  .media-pair, .charts { grid-template-columns: 1fr; }
+  .media-pair video { max-width: 17rem; justify-self: center; }
 }
 </style>
 </head>
@@ -230,7 +241,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
       </div>
       <div class="scope-caption">
         <div>
-          <span class="key"><span class="swatch" style="background: var(--amber)"></span>Raw accelerometer</span>
+          <span class="key"><span class="swatch" style="background: var(--amber)"></span>Raw IMU signal</span>
           <span class="key"><span class="swatch" style="background: var(--blue)"></span>Filtered</span>
           <span>Tap the trace to strike. A simulated version of how the Haptic Drumsticks detect hits.</span>
         </div>
@@ -241,54 +252,45 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
 
   <section id="projects" aria-labelledby="projects-h">
     <h2 id="projects-h">Projects</h2>
-    <p class="section-intro">Hardware I’ve designed, wired, flashed, and debugged. Each one links to its code and a longer write-up.</p>
+    <p class="section-intro">Hardware and low-level software I’ve designed, built, and debugged.</p>
 
     <!-- FEATURED PROJECT: verify the architecture description matches your build -->
     <article class="featured">
-      <div class="demo">Demo video goes here: sticks hitting air, samples playing. Keep it under 20 seconds.</div>
+      <div class="media-pair">
+        <video controls playsinline preload="metadata" width="720" height="1280" poster="media/drumsticks-demo.jpg" src="media/drumsticks-demo.mp4" aria-label="Haptic Drumsticks demo: swinging the sticks in the air to play drum sounds"></video>
+        <a href="media/poster.pdf"><img src="media/poster.png" width="1741" height="1301" alt="Haptic Drumsticks project poster showing the system design, from the IMU in each stick through the ESP32 hub and STM32 to the speaker. Opens the full PDF."></a>
+      </div>
       <h3>Haptic Drumsticks</h3>
-      <div class="stack">ESP32, STM32, BLE, UART, IMU sensor fusion, embedded C</div>
+      <div class="stack">STM32, ESP32, FreeRTOS, ESP-NOW, UART, DMA, I²S audio, 6-axis IMU</div>
       <div class="featured-body">
         <div>
-          <p>Drumsticks that play real drum samples without a kit. Each stick carries an IMU whose motion data streams over BLE from an ESP32, then over UART to an STM32 that filters the signal, detects strikes, and triggers the matching sample.</p>
-          <p>I’ve played drums and percussion for years, and I wanted to practice anywhere without the noise. The hard part is latency: a hit has to sound the instant it lands, or it feels wrong immediately.</p>
+          <p>Drumsticks that play real drum samples without a kit, built by a team of four for Stanford’s EE 186. Each stick carries a 6-axis IMU and an ESP32 that streams motion data over ESP-NOW. An ESP32 hub relays it over UART to an STM32, which detects strikes, plays the matching sample, and sends haptic feedback back to the stick. We first planned to use BLE, but ESP-NOW worked better for this build.</p>
+          <p>I’ve played drums and percussion for years, and I wanted to practice anywhere without the noise. That only works if a hit sounds the instant it lands and the right drum answers.</p>
           <div class="project-links">
-            <a href="https://github.com/YOUR-USERNAME/haptic-drumsticks"><span class="todo">Code on GitHub</span></a>
-            <a href="#"><span class="todo">Full write-up</span></a>
+            <a href="https://github.com/JGGDUO/EE-186-Final-Project">Code on GitHub</a>
+            <a href="media/poster.pdf">Project poster</a>
           </div>
         </div>
         <dl class="facts">
+          <dt>My role</dt>
+          <dd>I set up the STM32 in CubeMX (UART, I²S, DMA, ADC, DAC, FreeRTOS, and sample rate) and brought up the audio path: I²S from the STM32 to the audio breakout board, wired to the speaker. I also converted the drum samples to C arrays and worked on the angle mapping for some of the sounds.</dd>
           <dt>Hardest problem</dt>
-          <dd><span class="todo">One or two sentences, e.g. IMU drift or BLE latency, and how you fixed it. Link a before/after plot.</span></dd>
+          <dd>Knowing which drum you’re aiming at. We set out to track each stick in 3D space, but a 6-axis IMU has no absolute heading reference, and our attempts to derive position didn’t hold up. Instead, we calibrate the starting position as 0°, track the change in angle from there, and map each range of angles to a drum. Gyroscope and accelerometer readings also set the hit force.</dd>
           <dt>Results</dt>
-          <dd><span class="todo">Measured numbers: end-to-end latency in ms, IMU sample rate, detection accuracy.</span></dd>
+          <dd>A working two-stick kit with 100 Hz motion sampling and 16 kHz audio. Both sticks can sound at once, and volume follows how hard you hit.</dd>
           <dt>Next</dt>
-          <dd><span class="todo">What’s coming, e.g. moving everything onto a custom PCB.</span></dd>
+          <dd>Add a magnetometer for an absolute heading, as a step toward placing drums in 3D space, and move the electronics onto a custom PCB.</dd>
         </dl>
       </div>
     </article>
 
     <article class="project">
       <div>
-        <h3>BLE dog collar step tracker</h3>
-        <div class="stack">Seeed XIAO nRF52840 Sense, BLE, onboard IMU, low-power firmware</div>
-        <p>A collar-mounted tracker that counts a dog’s steps with the onboard IMU and reports them to a phone over Bluetooth Low Energy.</p>
-        <p><span class="todo">Add measured current draw and estimated battery life. That single number makes this project.</span></p>
-        <div class="project-links">
-          <a href="https://github.com/YOUR-USERNAME/dog-collar-tracker"><span class="todo">Code on GitHub</span></a>
-        </div>
-      </div>
-      <div class="demo">Photo of the collar on the dog, or a phone screen showing live step counts</div>
-    </article>
-
-    <article class="project">
-      <div>
         <span class="status">In progress</span>
         <h3>First custom PCB</h3>
-        <div class="stack">KiCad, schematic capture, layout, board bring-up</div>
-        <p>Designing my first board in KiCad to replace the dev-board stack in one of the projects above. I’ll post the schematic, layout, and a bring-up log, including whatever I’d change for rev B.</p>
+        <div class="stack">KiCad</div>
+        <p>I’ve just started my first board in KiCad, with the goal of replacing the dev boards in the Haptic Drumsticks. I’ll post the schematic and layout as they come together.</p>
       </div>
-      <div class="demo">KiCad 3D render now, photo of the assembled board later</div>
     </article>
 
     <article class="project">
@@ -296,12 +298,8 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
         <h3>STM32 peripherals and signal generation</h3>
         <div class="stack">Nucleo-L4R5ZI, UART, ADC, DAC, DMA, timers</div>
         <p>A series of lab builds working directly with STM32 peripherals: UART logging, ADC sampling, a DMA-driven DAC sine generator, and a light-controlled theremin that maps a photosensor reading to pitch.</p>
-        <div class="project-links">
-          <!-- Confirm course policy allows this repo to stay public -->
-          <a href="https://github.com/YOUR-USERNAME/stm32-lab"><span class="todo">Code on GitHub</span></a>
-        </div>
       </div>
-      <div class="demo">Scope capture of the DAC sine wave, or a clip of the theremin</div>
+      <video class="clip" controls playsinline preload="metadata" width="720" height="1280" poster="media/theremin-demo.jpg" src="media/theremin-demo.mp4" aria-label="Light-controlled theremin demo: moving a hand over the light sensor changes the pitch"></video>
     </article>
 
     <article class="project">
@@ -309,33 +307,88 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
         <h3>Variable output AC-DC converter</h3>
         <div class="stack">Bridge rectifier, Zener regulation, MOSFET buffer, analog design</div>
         <p>A linear power supply built from the transformer down: full-bridge rectification, Zener-based regulation, and a MOSFET buffer stage for an adjustable output.</p>
-        <p><span class="todo">Add output range, ripple, and load regulation from your lab data.</span></p>
+        <p>It adjusts from 0 to 21 V with 12 mV of unloaded ripple. The buffer cut output resistance from 1.59 kΩ to under 11 Ω, and the supply delivers 16.85 V at 168 mA with ripple below 30 mV.</p>
       </div>
-      <div class="demo">Schematic plus a scope capture of output ripple</div>
-    </article>
-  </section>
-
-  <section id="research" aria-labelledby="research-h">
-    <h2 id="research-h">Research</h2>
-    <!-- Check with your mentor about which figures and code you can share publicly -->
-    <article class="project">
-      <div>
-        <h3>Cardiovascular 0D network simulation</h3>
-        <div class="stack">Stanford HCI Lab, Python, PyTorch, numerical methods</div>
-        <p>Modeling arterial pressure across a network of vessels and comparing three ways to compute it: svZeroDSolver, an analytical solver, and a PyTorch neural-network surrogate trained to predict transfer functions. I also built a benchmark harness to compare solver speed and accuracy.</p>
-        <p><span class="todo">One headline result, e.g. how much faster the surrogate runs and at what error.</span></p>
-      </div>
-      <div class="demo">Pressure waveform plot comparing the three solvers</div>
     </article>
 
     <article class="project">
       <div>
         <h3>Heap allocator</h3>
         <div class="stack">C, memory management, CS107</div>
-        <p>An explicit free-list allocator with coalescing and in-place realloc, tuned for throughput and utilization. The code stays private under Stanford’s honor code, but I’m glad to walk through the design.</p>
-        <p><span class="todo">Confirm the design details and add your utilization and throughput numbers.</span></p>
+        <p>An explicit free-list allocator with address-ordered free blocks, block splitting, right-neighbor coalescing, and in-place realloc. The code stays private under Stanford’s honor code, but I’m glad to walk through the design.</p>
+        <p>It reached 95–97% memory utilization on Emacs and Firefox allocation traces of 20,000 to 40,000+ requests.</p>
       </div>
-      <div class="demo">Diagram of the block layout and free list</div>
+      <figure class="figure">
+        <svg viewBox="0 0 440 262" role="img" aria-label="Heap before and after free(B). Before, the free list links A to C to E. After, B merges with its free right neighbor C, and the list links A to the merged block to E." fill="currentColor" font-size="13">
+          <defs><marker id="heap-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="currentColor"/></marker></defs>
+          <text x="10" y="18" font-weight="700">Before free(B)</text>
+          <rect x="10" y="30" width="80" height="44" fill="var(--blue)" fill-opacity="0.16" stroke="var(--blue)" stroke-width="1.25"/>
+          <rect x="10" y="30" width="9" height="44" fill="var(--blue)"/>
+          <text x="54.5" y="57" text-anchor="middle">A free</text>
+          <rect x="90" y="30" width="60" height="44" fill="var(--muted)" fill-opacity="0.1" stroke="var(--muted)" stroke-width="1.25"/>
+          <rect x="90" y="30" width="9" height="44" fill="var(--muted)"/>
+          <text x="124.5" y="57" text-anchor="middle">used</text>
+          <rect x="150" y="30" width="80" height="44" fill="var(--muted)" fill-opacity="0.1" stroke="var(--muted)" stroke-width="1.25"/>
+          <rect x="150" y="30" width="9" height="44" fill="var(--muted)"/>
+          <text x="194.5" y="57" text-anchor="middle">B used</text>
+          <rect x="230" y="30" width="80" height="44" fill="var(--blue)" fill-opacity="0.16" stroke="var(--blue)" stroke-width="1.25"/>
+          <rect x="230" y="30" width="9" height="44" fill="var(--blue)"/>
+          <text x="274.5" y="57" text-anchor="middle">C free</text>
+          <rect x="310" y="30" width="50" height="44" fill="var(--muted)" fill-opacity="0.1" stroke="var(--muted)" stroke-width="1.25"/>
+          <rect x="310" y="30" width="9" height="44" fill="var(--muted)"/>
+          <text x="339.5" y="57" text-anchor="middle">used</text>
+          <rect x="360" y="30" width="70" height="44" fill="var(--blue)" fill-opacity="0.16" stroke="var(--blue)" stroke-width="1.25"/>
+          <rect x="360" y="30" width="9" height="44" fill="var(--blue)"/>
+          <text x="399.5" y="57" text-anchor="middle">E free</text>
+          <path d="M55 74 C55 106, 236 106, 236 80" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#heap-arrow)"/>
+          <text x="145.5" y="114" text-anchor="middle" font-size="12">next</text>
+          <path d="M275 74 C275 106, 366 106, 366 80" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#heap-arrow)"/>
+          <text x="320.5" y="114" text-anchor="middle" font-size="12">next</text>
+          <text x="10" y="158" font-weight="700">After free(B)</text>
+          <rect x="10" y="170" width="80" height="44" fill="var(--blue)" fill-opacity="0.16" stroke="var(--blue)" stroke-width="1.25"/>
+          <rect x="10" y="170" width="9" height="44" fill="var(--blue)"/>
+          <text x="54.5" y="197" text-anchor="middle">A free</text>
+          <rect x="90" y="170" width="60" height="44" fill="var(--muted)" fill-opacity="0.1" stroke="var(--muted)" stroke-width="1.25"/>
+          <rect x="90" y="170" width="9" height="44" fill="var(--muted)"/>
+          <text x="124.5" y="197" text-anchor="middle">used</text>
+          <rect x="150" y="170" width="160" height="44" fill="var(--amber)" fill-opacity="0.16" stroke="var(--amber)" stroke-width="2"/>
+          <rect x="150" y="170" width="9" height="44" fill="var(--amber)"/>
+          <text x="234.5" y="197" text-anchor="middle">B + C free</text>
+          <rect x="310" y="170" width="50" height="44" fill="var(--muted)" fill-opacity="0.1" stroke="var(--muted)" stroke-width="1.25"/>
+          <rect x="310" y="170" width="9" height="44" fill="var(--muted)"/>
+          <text x="339.5" y="197" text-anchor="middle">used</text>
+          <rect x="360" y="170" width="70" height="44" fill="var(--blue)" fill-opacity="0.16" stroke="var(--blue)" stroke-width="1.25"/>
+          <rect x="360" y="170" width="9" height="44" fill="var(--blue)"/>
+          <text x="399.5" y="197" text-anchor="middle">E free</text>
+          <path d="M55 214 C55 246, 156 246, 156 220" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#heap-arrow)"/>
+          <text x="105.5" y="254" text-anchor="middle" font-size="12">next</text>
+          <path d="M235 214 C235 246, 366 246, 366 220" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#heap-arrow)"/>
+          <text x="300.5" y="254" text-anchor="middle" font-size="12">next</text>
+        </svg>
+        <figcaption>Freeing B merges it with its free right neighbor, C. The free list stays in address order. Solid strips are block headers.</figcaption>
+      </figure>
+    </article>
+  </section>
+
+  <section id="research" aria-labelledby="research-h">
+    <h2 id="research-h">Research</h2>
+    <article class="project">
+      <div>
+        <h3>Cardiovascular 0D network simulation</h3>
+        <div class="stack">Stanford HCI Lab, Python, PyTorch, numerical methods</div>
+        <p>Modeling arterial pressure across a network of vessels and comparing three ways to compute it: svZeroDSolver, an analytical solver, and a PyTorch neural-network surrogate trained to predict transfer functions. I also built a benchmark harness to compare solver speed and accuracy.</p>
+        <p>The surrogate computes full-network pressure waveforms in about 0.5 ms or less, with a median pressure error below 0.06 mmHg against the analytical solver. Its speed-up over svZeroDSolver ranges from about 600× at 10 vessels to 1,600× at 35 vessels.</p>
+      </div>
+      <div class="charts">
+        <figure class="figure">
+          <a href="media/runtime_results.png"><img src="media/runtime_results.png" width="904" height="506" loading="lazy" alt="Line chart of median run time per patient for networks of 2 to 35 vessels, comparing the neural network, svZeroDSolver, and the analytical solver with and without caching."></a>
+          <figcaption>Run time: the neural network takes about 0.5 ms or less at every size. svZeroDSolver climbs from about 60 ms to 0.7 s.</figcaption>
+        </figure>
+        <figure class="figure">
+          <a href="media/rmse_results.png"><img src="media/rmse_results.png" width="1022" height="558" loading="lazy" alt="Line chart of median pressure error against the analytical solver for networks of 2 to 35 vessels, comparing the neural network and svZeroDSolver."></a>
+          <figcaption>Error: the neural network’s median pressure error stays below 0.06 mmHg. svZeroDSolver is more accurate at most sizes, but far slower.</figcaption>
+        </figure>
+      </div>
     </article>
   </section>
 
@@ -343,7 +396,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
     <h2 id="experience-h">Experience</h2>
     <div style="margin-top: 1.5rem">
       <div class="role">
-        <div class="when"><span class="todo">Start</span> to present</div>
+        <div class="when">June 2026 to present</div>
         <div>
           <h3>Research Fellow</h3>
           <div class="org">Stanford HCI Lab</div>
@@ -351,9 +404,9 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
         </div>
       </div>
       <div class="role">
-        <div class="when"><span class="todo">Start to end</span></div>
+        <div class="when">March to July 2026</div>
         <div>
-          <h3>Junior Software Engineer</h3>
+          <h3>Software Engineer</h3>
           <div class="org">GT Corporate Services</div>
           <p>Built a React app integrated with Slack and Gemini, and automated internal workflows with Make.</p>
         </div>
@@ -366,7 +419,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
     <dl class="skills" style="margin-top: 1.5rem">
       <div>
         <dt>Firmware</dt>
-        <dd>Embedded C on STM32, ESP32, and nRF52. UART, I2C, BLE, ADC, DAC, DMA, timers, interrupts.</dd>
+        <dd>Embedded C on STM32 and ESP32. UART, I2C, ADC, DAC, DMA, timers, interrupts.</dd>
       </div>
       <div>
         <dt>Hardware</dt>
@@ -389,10 +442,10 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
       <div>
         <h2>Contact</h2>
         <ul class="contact-list" style="margin-top: 1rem">
-          <li><span>Email</span><a href="mailto:you@stanford.edu"><span class="todo">you@stanford.edu</span></a></li>
-          <li><span>GitHub</span><a href="https://github.com/YOUR-USERNAME"><span class="todo">YOUR-USERNAME</span></a></li>
-          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/YOUR-PROFILE"><span class="todo">YOUR-PROFILE</span></a></li>
-          <li><span>Resume</span><a href="resume.pdf"><span class="todo">resume.pdf</span></a></li>
+          <li><span>Email</span><a href="mailto:alonsojason199@gmail.com">alonsojason199@gmail.com</a></li>
+          <li><span>GitHub</span><a href="https://github.com/jasonalonso5">jasonalonso5</a></li>
+          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/jalonso5">jalonso5</a></li>
+          <li><span>Resume</span><a href="media/Resume.pdf">Download PDF</a></li>
         </ul>
       </div>
     </div>
@@ -410,11 +463,14 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const N = 320;
+  const WINDOW_SECONDS = 3; // time a strike takes to cross the frame
+  const SAMPLE_MS = WINDOW_SECONDS * 1000 / N;
   const raw = new Array(N).fill(0);
   const filt = new Array(N).fill(0);
   let f = 0, t = 0, strikeT = -1000, strikeAmp = 0;
   let hits = 0, refractory = 0, running = !reduced, burst = 0;
-  const THRESH = 0.24;
+  let rafId = 0, lastTime = 0, pending = 0;
+  const THRESH = 0.2;
 
   function resize() {
     const dpr = window.devicePixelRatio || 1;
@@ -429,7 +485,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
     t++;
     const dt = t - strikeT;
     let s = 0;
-    if (dt >= 0 && dt < 80) s = strikeAmp * Math.exp(-dt / 9) * Math.cos(dt * 0.55);
+    if (dt >= 0 && dt < 80) s = strikeAmp * Math.exp(-dt / 9) * Math.cos(dt * 0.2);
     const noise = (Math.random() - 0.5) * 0.28 + Math.sin(t * 0.03) * 0.05;
     const r = s + noise;
     f += 0.22 * (r - f);
@@ -449,7 +505,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
     ctx.lineJoin = 'round';
     ctx.beginPath();
     for (let i = 0; i < N; i++) {
-      const x = (i / (N - 1)) * w;
+      const x = ((i - pending / SAMPLE_MS) / (N - 2)) * w;
       const y = h / 2 - arr[i] * (h * 0.42);
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     }
@@ -471,18 +527,31 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
     line(filt, cs.getPropertyValue('--blue'), 2.5, w, h);
   }
 
-  function loop() {
-    sample(); sample();
+  // Advance by elapsed time so the speed is the same on 60 Hz and 144 Hz screens
+  function loop(now) {
+    rafId = 0;
+    pending += Math.min(Math.max(now - lastTime, 0), 100);
+    lastTime = now;
+    while (pending >= SAMPLE_MS) {
+      sample();
+      pending -= SAMPLE_MS;
+      if (burst > 0) burst--;
+    }
     draw();
-    if (burst > 0) burst--;
-    if (running || burst > 0) requestAnimationFrame(loop);
+    if (running || burst > 0) rafId = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (rafId) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(loop);
   }
 
   function strike() {
     strikeT = t;
     strikeAmp = 0.9 + Math.random() * 0.25;
-    if (!running && burst === 0) { burst = 120; requestAnimationFrame(loop); }
-    else if (!running) burst = 120;
+    if (!running) burst = 240;
+    start();
   }
 
   frame.addEventListener('pointerdown', strike);
@@ -492,16 +561,15 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
 
   document.addEventListener('visibilitychange', function () {
     if (reduced) return;
-    const wasRunning = running;
     running = !document.hidden;
-    if (running && !wasRunning) requestAnimationFrame(loop);
+    if (running) start();
   });
 
   new ResizeObserver(resize).observe(canvas);
   for (let i = 0; i < N; i++) sample();
   resize();
   if (running) {
-    requestAnimationFrame(loop);
+    start();
     setTimeout(strike, 900);
   }
 })();
