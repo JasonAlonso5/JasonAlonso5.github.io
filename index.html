@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jason | Embedded systems portfolio</title>
+<meta name="claude:search" content="A personal portfolio website for an electrical engineering student seeking embedded and firmware internships. Visitors browse hardware and firmware projects, research, experience and skills, and can tap an animated sensor trace to simulate a drum strike. Clean, light layout with blue and amber signal-trace accents. Also called a personal site, engineering portfolio, or resume website.">
+<meta name="description" content="Jason, Stanford EE student. Embedded systems and firmware projects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<!--
+  HOW TO EDIT THIS STARTER
+  Anything highlighted in yellow (class="todo") is a placeholder for you to fill in.
+  Search this file for "todo" to find them all. Replace each demo slot with a
+  <video autoplay muted loop playsinline src="media/drumsticks.mp4"></video> or an <img>.
+  To host: push this file as index.html to a repo named YOUR-USERNAME.github.io.
+-->
+<style>
+:root {
+  --paper: #F4F6F8;
+  --surface: #FFFFFF;
+  --ink: #17202B;
+  --muted: #56616E;
+  --rule: #D3DAE1;
+  --blue: #1F5FAE;
+  --amber: #B97808;
+  --todo-bg: #FFF1C9;
+  --todo-ink: #6E4A00;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11171E;
+    --surface: #18202A;
+    --ink: #E4E9EE;
+    --muted: #9AA6B2;
+    --rule: #2A3541;
+    --blue: #72A6EA;
+    --amber: #E6AE4C;
+    --todo-bg: #3A2F12;
+    --todo-ink: #F2D58A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #11171E;
+  --surface: #18202A;
+  --ink: #E4E9EE;
+  --muted: #9AA6B2;
+  --rule: #2A3541;
+  --blue: #72A6EA;
+  --amber: #E6AE4C;
+  --todo-bg: #3A2F12;
+  --todo-ink: #F2D58A;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Archivo", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-variation-settings: "wdth" 100;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img, video { max-width: 100%; display: block; }
+a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+
+/* Nav */
+.nav { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 1.25rem 0; flex-wrap: wrap; }
+.nav .mark { font-weight: 800; font-variation-settings: "wdth" 80; font-size: 1.125rem; color: var(--ink); text-decoration: none; }
+.nav ul { list-style: none; display: flex; gap: 1.25rem; margin: 0; padding: 0; flex-wrap: wrap; }
+.nav ul a { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+.nav ul a:hover { color: var(--ink); }
+
+/* Hero */
+.hero { padding: 3rem 0 2.5rem; }
+.hero h1 {
+  margin: 0;
+  font-weight: 850;
+  font-variation-settings: "wdth" 66;
+  font-size: clamp(3rem, 9vw, 6.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  max-width: 14ch;
+}
+.hero .lede { margin: 1.5rem 0 0; font-size: 1.25rem; max-width: 38rem; color: var(--ink); }
+.hero .sub { margin: 0.75rem 0 0; color: var(--muted); max-width: 38rem; }
+.hero .links { margin-top: 1.5rem; display: flex; gap: 1.25rem; flex-wrap: wrap; font-weight: 600; }
+
+/* Signal trace */
+.scope { margin-top: 2.5rem; }
+.scope-frame {
+  position: relative;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.scope-frame canvas { width: 100%; height: clamp(150px, 22vw, 220px); display: block; }
+.scope-caption { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 0.6rem; font-size: 0.9rem; color: var(--muted); }
+.key { display: inline-flex; align-items: center; gap: 0.4rem; margin-right: 1rem; }
+.swatch { width: 1.1rem; height: 3px; border-radius: 2px; display: inline-block; }
+.hits { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+
+/* Sections */
+section { padding: 3.5rem 0 1rem; }
+h2 {
+  font-weight: 800;
+  font-variation-settings: "wdth" 72;
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  line-height: 1;
+  margin: 0 0 0.5rem;
+}
+.section-intro { color: var(--muted); margin: 0 0 2rem; max-width: 40rem; }
+h3 {
+  font-weight: 750;
+  font-variation-settings: "wdth" 85;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  margin: 0 0 0.5rem;
+}
+p { margin: 0 0 0.9rem; max-width: 40rem; }
+
+/* Featured project */
+.featured { padding-bottom: 2.5rem; border-bottom: 1px solid var(--rule); }
+.featured h3 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); font-variation-settings: "wdth" 75; }
+.featured .demo { aspect-ratio: 16 / 9; margin-bottom: 1.75rem; }
+.featured-body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2.5rem; }
+.facts { margin: 0; }
+.facts dt { font-weight: 700; font-size: 0.95rem; margin-top: 1rem; }
+.facts dt:first-child { margin-top: 0; }
+.facts dd { margin: 0.2rem 0 0; color: var(--muted); }
+
+/* Project rows */
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 2rem;
+  padding: 2.25rem 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.project .demo { aspect-ratio: 4 / 3; }
+.stack { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.9rem; }
+.status { display: inline-block; font-size: 0.85rem; font-weight: 600; color: var(--amber); border: 1px solid currentColor; border-radius: 999px; padding: 0.05rem 0.6rem; margin-bottom: 0.6rem; }
+.project-links { display: flex; gap: 1.25rem; flex-wrap: wrap; font-weight: 600; font-size: 0.95rem; }
+
+.demo {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 1.5px dashed var(--rule);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 1rem;
+  border-radius: 4px;
+}
+
+.todo { background: var(--todo-bg); color: var(--todo-ink); padding: 0 0.25em; border-radius: 3px; }
+
+/* Experience */
+.role { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
+.role:last-child { border-bottom: 1px solid var(--rule); }
+.role .when { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.role h3 { font-size: 1.25rem; margin-bottom: 0.15rem; }
+.role .org { color: var(--muted); margin-bottom: 0.6rem; }
+
+/* Skills */
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 2.5rem; margin: 0; }
+.skills dt { font-weight: 700; }
+.skills dd { margin: 0.25rem 0 0; color: var(--muted); }
+
+/* About + contact */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2.5rem; }
+.contact-list { list-style: none; margin: 0; padding: 0; }
+.contact-list li { padding: 0.6rem 0; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 1rem; }
+.contact-list li:last-child { border-bottom: 1px solid var(--rule); }
+.contact-list span { color: var(--muted); }
+
+footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 760px) {
+  .featured-body, .project, .about-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .project .demo { order: -1; aspect-ratio: 16 / 9; }
+  .role { grid-template-columns: 1fr; gap: 0.35rem; }
+  .hero { padding-top: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="nav" aria-label="Main">
+    <a class="mark" href="#top">Jason <span class="todo">Last name</span></a>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#research">Research</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="hero" id="top">
+    <h1>I write firmware for things you can hold.</h1>
+    <p class="lede">Electrical engineering student at Stanford, minoring in computer science. I build small devices that read sensors, talk over radios, and respond in real time.</p>
+    <p class="sub">Looking for embedded and firmware internships for summer 2027. Class of 2029.</p>
+    <div class="links">
+      <a href="#projects">See projects</a>
+      <a href="resume.pdf"><span class="todo">Download resume (add resume.pdf)</span></a>
+      <a href="https://github.com/YOUR-USERNAME"><span class="todo">GitHub</span></a>
+    </div>
+
+    <div class="scope">
+      <div class="scope-frame" id="scopeFrame" role="button" tabindex="0" aria-label="Simulated drumstick sensor trace. Press Enter or tap to strike.">
+        <canvas id="trace"></canvas>
+      </div>
+      <div class="scope-caption">
+        <div>
+          <span class="key"><span class="swatch" style="background: var(--amber)"></span>Raw accelerometer</span>
+          <span class="key"><span class="swatch" style="background: var(--blue)"></span>Filtered</span>
+          <span>Tap the trace to strike. A simulated version of how the Haptic Drumsticks detect hits.</span>
+        </div>
+        <div class="hits" aria-live="polite" id="hits">Strikes detected: 0</div>
+      </div>
+    </div>
+  </header>
+
+  <section id="projects" aria-labelledby="projects-h">
+    <h2 id="projects-h">Projects</h2>
+    <p class="section-intro">Hardware I’ve designed, wired, flashed, and debugged. Each one links to its code and a longer write-up.</p>
+
+    <!-- FEATURED PROJECT: verify the architecture description matches your build -->
+    <article class="featured">
+      <div class="demo">Demo video goes here: sticks hitting air, samples playing. Keep it under 20 seconds.</div>
+      <h3>Haptic Drumsticks</h3>
+      <div class="stack">ESP32, STM32, BLE, UART, IMU sensor fusion, embedded C</div>
+      <div class="featured-body">
+        <div>
+          <p>Drumsticks that play real drum samples without a kit. Each stick carries an IMU whose motion data streams over BLE from an ESP32, then over UART to an STM32 that filters the signal, detects strikes, and triggers the matching sample.</p>
+          <p>I’ve played drums and percussion for years, and I wanted to practice anywhere without the noise. The hard part is latency: a hit has to sound the instant it lands, or it feels wrong immediately.</p>
+          <div class="project-links">
+            <a href="https://github.com/YOUR-USERNAME/haptic-drumsticks"><span class="todo">Code on GitHub</span></a>
+            <a href="#"><span class="todo">Full write-up</span></a>
+          </div>
+        </div>
+        <dl class="facts">
+          <dt>Hardest problem</dt>
+          <dd><span class="todo">One or two sentences, e.g. IMU drift or BLE latency, and how you fixed it. Link a before/after plot.</span></dd>
+          <dt>Results</dt>
+          <dd><span class="todo">Measured numbers: end-to-end latency in ms, IMU sample rate, detection accuracy.</span></dd>
+          <dt>Next</dt>
+          <dd><span class="todo">What’s coming, e.g. moving everything onto a custom PCB.</span></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>BLE dog collar step tracker</h3>
+        <div class="stack">Seeed XIAO nRF52840 Sense, BLE, onboard IMU, low-power firmware</div>
+        <p>A collar-mounted tracker that counts a dog’s steps with the onboard IMU and reports them to a phone over Bluetooth Low Energy.</p>
+        <p><span class="todo">Add measured current draw and estimated battery life. That single number makes this project.</span></p>
+        <div class="project-links">
+          <a href="https://github.com/YOUR-USERNAME/dog-collar-tracker"><span class="todo">Code on GitHub</span></a>
+        </div>
+      </div>
+      <div class="demo">Photo of the collar on the dog, or a phone screen showing live step counts</div>
+    </article>
+
+    <article class="project">
+      <div>
+        <span class="status">In progress</span>
+        <h3>First custom PCB</h3>
+        <div class="stack">KiCad, schematic capture, layout, board bring-up</div>
+        <p>Designing my first board in KiCad to replace the dev-board stack in one of the projects above. I’ll post the schematic, layout, and a bring-up log, including whatever I’d change for rev B.</p>
+      </div>
+      <div class="demo">KiCad 3D render now, photo of the assembled board later</div>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>STM32 peripherals and signal generation</h3>
+        <div class="stack">Nucleo-L4R5ZI, UART, ADC, DAC, DMA, timers</div>
+        <p>A series of lab builds working directly with STM32 peripherals: UART logging, ADC sampling, a DMA-driven DAC sine generator, and a light-controlled theremin that maps a photosensor reading to pitch.</p>
+        <div class="project-links">
+          <!-- Confirm course policy allows this repo to stay public -->
+          <a href="https://github.com/YOUR-USERNAME/stm32-lab"><span class="todo">Code on GitHub</span></a>
+        </div>
+      </div>
+      <div class="demo">Scope capture of the DAC sine wave, or a clip of the theremin</div>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>Variable output AC-DC converter</h3>
+        <div class="stack">Bridge rectifier, Zener regulation, MOSFET buffer, analog design</div>
+        <p>A linear power supply built from the transformer down: full-bridge rectification, Zener-based regulation, and a MOSFET buffer stage for an adjustable output.</p>
+        <p><span class="todo">Add output range, ripple, and load regulation from your lab data.</span></p>
+      </div>
+      <div class="demo">Schematic plus a scope capture of output ripple</div>
+    </article>
+  </section>
+
+  <section id="research" aria-labelledby="research-h">
+    <h2 id="research-h">Research</h2>
+    <!-- Check with your mentor about which figures and code you can share publicly -->
+    <article class="project">
+      <div>
+        <h3>Cardiovascular 0D network simulation</h3>
+        <div class="stack">Stanford HCI Lab, Python, PyTorch, numerical methods</div>
+        <p>Modeling arterial pressure across a network of vessels and comparing three ways to compute it: svZeroDSolver, an analytical solver, and a PyTorch neural-network surrogate trained to predict transfer functions. I also built a benchmark harness to compare solver speed and accuracy.</p>
+        <p><span class="todo">One headline result, e.g. how much faster the surrogate runs and at what error.</span></p>
+      </div>
+      <div class="demo">Pressure waveform plot comparing the three solvers</div>
+    </article>
+
+    <article class="project">
+      <div>
+        <h3>Heap allocator</h3>
+        <div class="stack">C, memory management, CS107</div>
+        <p>An explicit free-list allocator with coalescing and in-place realloc, tuned for throughput and utilization. The code stays private under Stanford’s honor code, but I’m glad to walk through the design.</p>
+        <p><span class="todo">Confirm the design details and add your utilization and throughput numbers.</span></p>
+      </div>
+      <div class="demo">Diagram of the block layout and free list</div>
+    </article>
+  </section>
+
+  <section id="experience" aria-labelledby="experience-h">
+    <h2 id="experience-h">Experience</h2>
+    <div style="margin-top: 1.5rem">
+      <div class="role">
+        <div class="when"><span class="todo">Start</span> to present</div>
+        <div>
+          <h3>Research Fellow</h3>
+          <div class="org">Stanford HCI Lab</div>
+          <p>Building and benchmarking simulation tools for cardiovascular modeling, including a neural-network surrogate for arterial pressure.</p>
+        </div>
+      </div>
+      <div class="role">
+        <div class="when"><span class="todo">Start to end</span></div>
+        <div>
+          <h3>Junior Software Engineer</h3>
+          <div class="org">GT Corporate Services</div>
+          <p>Built a React app integrated with Slack and Gemini, and automated internal workflows with Make.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" aria-labelledby="skills-h">
+    <h2 id="skills-h">Skills</h2>
+    <dl class="skills" style="margin-top: 1.5rem">
+      <div>
+        <dt>Firmware</dt>
+        <dd>Embedded C on STM32, ESP32, and nRF52. UART, I2C, BLE, ADC, DAC, DMA, timers, interrupts.</dd>
+      </div>
+      <div>
+        <dt>Hardware</dt>
+        <dd>KiCad, analog circuits (MOSFET amplifiers, rectification, regulation), oscilloscopes and lab bench tools.</dd>
+      </div>
+      <div>
+        <dt>Software</dt>
+        <dd>C, Python, PyTorch, React, Git.</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="contact" aria-labelledby="contact-h">
+    <div class="about-grid">
+      <div>
+        <h2 id="contact-h">About</h2>
+        <p style="margin-top: 1rem">I grew up in Santa Ana, California, and I’ve been taking things apart to see how they work for as long as I can remember. When I’m not at a lab bench I’m usually behind a drum kit, which is where the drumsticks project came from.</p>
+        <p>I’m most interested in firmware that has to be fast, small, and reliable, and in hardware that ends up in people’s hands.</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul class="contact-list" style="margin-top: 1rem">
+          <li><span>Email</span><a href="mailto:you@stanford.edu"><span class="todo">you@stanford.edu</span></a></li>
+          <li><span>GitHub</span><a href="https://github.com/YOUR-USERNAME"><span class="todo">YOUR-USERNAME</span></a></li>
+          <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/YOUR-PROFILE"><span class="todo">YOUR-PROFILE</span></a></li>
+          <li><span>Resume</span><a href="resume.pdf"><span class="todo">resume.pdf</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Built by hand and hosted on GitHub Pages.</footer>
+</div>
+
+<script>
+(function () {
+  const frame = document.getElementById('scopeFrame');
+  const canvas = document.getElementById('trace');
+  const hitsEl = document.getElementById('hits');
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const N = 320;
+  const raw = new Array(N).fill(0);
+  const filt = new Array(N).fill(0);
+  let f = 0, t = 0, strikeT = -1000, strikeAmp = 0;
+  let hits = 0, refractory = 0, running = !reduced, burst = 0;
+  const THRESH = 0.24;
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function sample() {
+    t++;
+    const dt = t - strikeT;
+    let s = 0;
+    if (dt >= 0 && dt < 80) s = strikeAmp * Math.exp(-dt / 9) * Math.cos(dt * 0.55);
+    const noise = (Math.random() - 0.5) * 0.28 + Math.sin(t * 0.03) * 0.05;
+    const r = s + noise;
+    f += 0.22 * (r - f);
+    raw.push(r); raw.shift();
+    filt.push(f); filt.shift();
+    if (refractory > 0) refractory--;
+    if (f > THRESH && refractory === 0) {
+      hits++;
+      refractory = 30;
+      hitsEl.textContent = 'Strikes detected: ' + hits;
+    }
+  }
+
+  function line(arr, color, width, w, h) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = (i / (N - 1)) * w;
+      const y = h / 2 - arr[i] * (h * 0.42);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  function draw() {
+    const cs = getComputedStyle(document.documentElement);
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = cs.getPropertyValue('--rule');
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 5]);
+    const ty = h / 2 - THRESH * (h * 0.42);
+    ctx.beginPath(); ctx.moveTo(0, ty); ctx.lineTo(w, ty); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+    line(raw, cs.getPropertyValue('--amber'), 1.25, w, h);
+    line(filt, cs.getPropertyValue('--blue'), 2.5, w, h);
+  }
+
+  function loop() {
+    sample(); sample();
+    draw();
+    if (burst > 0) burst--;
+    if (running || burst > 0) requestAnimationFrame(loop);
+  }
+
+  function strike() {
+    strikeT = t;
+    strikeAmp = 0.9 + Math.random() * 0.25;
+    if (!running && burst === 0) { burst = 120; requestAnimationFrame(loop); }
+    else if (!running) burst = 120;
+  }
+
+  frame.addEventListener('pointerdown', strike);
+  frame.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); strike(); }
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (reduced) return;
+    const wasRunning = running;
+    running = !document.hidden;
+    if (running && !wasRunning) requestAnimationFrame(loop);
+  });
+
+  new ResizeObserver(resize).observe(canvas);
+  for (let i = 0; i < N; i++) sample();
+  resize();
+  if (running) {
+    requestAnimationFrame(loop);
+    setTimeout(strike, 900);
+  }
+})();
+</script>
+</body>
+</html>
