@@ -147,6 +147,7 @@ p { margin: 0 0 0.9rem; max-width: 40rem; }
 .project-links { display: flex; gap: 1.25rem; flex-wrap: wrap; font-weight: 600; font-size: 0.95rem; }
 
 /* Experience */
+.roles { margin-top: 1.5rem; }
 .role { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--rule); }
 .role:last-child { border-bottom: 1px solid var(--rule); }
 .role .when { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
@@ -154,7 +155,7 @@ p { margin: 0 0 0.9rem; max-width: 40rem; }
 .role .org { color: var(--muted); margin-bottom: 0.6rem; }
 
 /* Skills */
-.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 2.5rem; margin: 0; }
+.skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem 2.5rem; margin: 1.5rem 0 0; }
 .skills dt { font-weight: 700; }
 .skills dd { margin: 0.25rem 0 0; color: var(--muted); }
 
@@ -167,13 +168,56 @@ p { margin: 0 0 0.9rem; max-width: 40rem; }
 
 footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
 
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .featured-body, .project, .about-grid { grid-template-columns: 1fr; gap: 1.5rem; }
   .role { grid-template-columns: 1fr; gap: 0.35rem; }
   .hero { padding-top: 1.5rem; }
   .featured, .project { padding: 1.75rem 1.1rem 1.25rem; }
   .media-pair, .charts { grid-template-columns: 1fr; }
   .media-pair video { max-width: 17rem; justify-self: center; }
+}
+
+/* Print version: used by "Save as PDF" for applications that need a file upload */
+.print-only { display: none; }
+@page { size: letter; margin: 0.5in; }
+@media print {
+  :root {
+    --paper: #FFFFFF; --surface: #FFFFFF; --ink: #17231E; --muted: #43534B; --rule: #BCC9C2;
+    --gold: #8A5A00; --signal: #1F6F8B;
+    color-scheme: light;
+    font-size: 10.7px;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  body { background: none; line-height: 1.42; }
+  p { margin-bottom: 0.7rem; }
+  .wrap { max-width: none; padding: 0; }
+  .nav ul, .hero .links, .scope, video, footer { display: none; }
+  .print-only { display: block; }
+  .nav { padding: 0; }
+  .nav .mark { font-size: 1.5rem; color: #0D3A2D; }
+  .hero { padding: 0.75rem 0 0; }
+  .hero h1 { font-size: 3.2rem; max-width: none; color: #0D3A2D; }
+  .hero .lede { margin-top: 0.75rem; max-width: none; }
+  .hero .sub { margin-top: 0.4rem; }
+  section { padding: 1.1rem 0 0; }
+  h2 { font-size: 2rem; color: #0D3A2D; }
+  h2, h3 { break-after: avoid; }
+  .section-intro { margin-bottom: 0.9rem; }
+  #research h2 { margin-bottom: 0.9rem; }
+  .featured, .project { border: 1.5px solid #0D3A2D; padding: 1.25rem 1.5rem; margin-bottom: 0.9rem; }
+  .featured, .project, .role, .skills > div, .about-grid { break-inside: avoid; }
+  .featured-body, .project { gap: 1.1rem 1.75rem; }
+  .media-pair { grid-template-columns: 1fr 1fr; margin-bottom: 0.9rem; }
+  .roles, .skills { margin-top: 0.7rem; }
+  .role { padding: 0.55rem 0; }
+  .role h3, .role .org { display: inline; }
+  .role .org { margin-left: 0.6rem; }
+  .role p { margin: 0.25rem 0 0; max-width: none; }
+  .contact-list li { padding: 0.35rem 0; }
+  .demo-link { font-weight: 600; font-size: 0.95rem; }
+  .demo-link img { width: 100%; height: auto; border-radius: 4px; margin-bottom: 0.4rem; }
+  .demo-link img { aspect-ratio: 4 / 3; object-fit: cover; }
+  .media-pair .demo-link img { object-position: 50% 80%; }
 }
 </style>
 </head>
@@ -188,6 +232,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
       <li><a href="#experience">Experience</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
+    <div class="print-only">Full site with videos: <a href="https://jasonalonso5.github.io/">jasonalonso5.github.io</a></div>
   </nav>
 
   <header class="hero" id="top">
@@ -224,6 +269,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
       <div class="stack">STM32, ESP32, FreeRTOS, ESP-NOW, UART, DMA, I²S audio, 6-axis IMU</div>
       <div class="media-pair">
         <video controls playsinline preload="metadata" width="720" height="1280" poster="media/drumsticks-demo.jpg" src="media/drumsticks-demo.mp4" aria-label="Haptic Drumsticks demo: swinging the sticks in the air to play drum sounds"></video>
+        <a class="print-only demo-link" href="https://jasonalonso5.github.io/media/drumsticks-demo.mp4"><img src="media/drumsticks-demo.jpg" alt="">Watch the demo</a>
         <a href="media/poster.pdf"><img src="media/poster.png" width="1741" height="1301" alt="Haptic Drumsticks project poster showing the system design, from the IMU in each stick through the ESP32 hub and STM32 to the speaker. Opens the full PDF."></a>
       </div>
       <div class="featured-body">
@@ -258,6 +304,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
         <p>The light-controlled theremin shown here combines the last two. It reads a photodiode with the 12-bit ADC and maps the light level to an eight-note C major scale (262–523 Hz). A timer triggers DMA transfers from a 64-sample sine table to the DAC, keeping each pitch within 0.5% of its target.</p>
       </div>
       <video class="clip" controls playsinline preload="metadata" width="720" height="1280" poster="media/theremin-demo.jpg" src="media/theremin-demo.mp4" aria-label="Light-controlled theremin demo: moving a hand over the light sensor changes the pitch"></video>
+      <a class="print-only demo-link" href="https://jasonalonso5.github.io/media/theremin-demo.mp4"><img src="media/theremin-demo.jpg" alt="">Watch the theremin demo</a>
     </article>
 
     <article class="project">
@@ -371,7 +418,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
 
   <section id="experience" aria-labelledby="experience-h">
     <h2 id="experience-h">Experience</h2>
-    <div style="margin-top: 1.5rem">
+    <div class="roles">
       <div class="role">
         <div class="when">June 2026 to present</div>
         <div>
@@ -385,7 +432,8 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
         <div>
           <h3>Software Engineer</h3>
           <div class="org">GT Corporate Services</div>
-          <p>Built a React app integrated with Slack and Gemini, and automated internal workflows with Make.</p>
+          <p>Built a desktop app in Python and React, integrated with Slack and Gemini, that gathers financial and operational data on 150 non-emergency medical transportation companies. It cut analysis time by about 2–3 hours per company.</p>
+          <p>Automated employee onboarding with Make, webhooks, and the Slack API, saving about 2 hours per employee across 100+ staff.</p>
         </div>
       </div>
     </div>
@@ -393,7 +441,7 @@ footer { padding: 3rem 0 2.5rem; color: var(--muted); font-size: 0.9rem; }
 
   <section id="skills" aria-labelledby="skills-h">
     <h2 id="skills-h">Skills</h2>
-    <dl class="skills" style="margin-top: 1.5rem">
+    <dl class="skills">
       <div>
         <dt>Firmware</dt>
         <dd>Embedded C on STM32 and ESP32. UART, I2C, ADC, DAC, DMA, timers, interrupts.</dd>
