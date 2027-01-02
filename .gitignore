@@ -1,3 +1,6 @@
 # Original phone videos: large, and they contain GPS location
 *.mov
 *.MOV
+
+# Local style experiments
+style-previews/
